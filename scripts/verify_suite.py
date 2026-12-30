@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Deterministically verify core benchmark suite (C1, C3, C4) and JSONL results."""
+"""Deterministically verify core benchmark suite (C1, C3, C4), runner guards, and JSONL results."""
 import argparse
 from datetime import datetime, timedelta, timezone
 import itertools
@@ -8,6 +8,9 @@ from pathlib import Path
 import sys
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "scripts"))
+from run_benchmark import collapse_repetition_loop, detect_repetition_loop  # noqa: E402
+
 REQUIRED_JSONL_KEYS = {
     "run_id",
     "problem_id",
@@ -83,8 +86,10 @@ def verify_c3():
     assert len(ev1) == 0  # overflow lost
 
     ev2 = [{"id": "a", "ts": now_local}, {"id": "b", "ts": now_local}]
+
     def boom(_b):
         raise RuntimeError("timeout")
+
     assert buggy_flush(ev2, 3600, 5, boom) == 0
     assert len(ev2) == 0  # failed batch lost
 
@@ -105,6 +110,34 @@ def verify_c4():
     assert flat_yr == 804.0 and flat_yr / 12 == 67.0
     assert pooled_yr == 720.0 and pooled_yr / 12 == 60.0
     return {"flat_yr": flat_yr, "pooled_yr": pooled_yr}
+
+
+def verify_runner_guards():
+    clean = (
+        "Here is a concise schedule analysis verifying every hard constraint cleanly. "
+        "Slot 1 goes to Priya, Slot 2 to Liam, Slot 3 to Owen, Slot 4 to Maya, and Slot 5 to Liam. "
+        "No reviewer works consecutive slots, everyone works 1 or 2 slots, and Liam strictly precedes Owen."
+    )
+    assert not detect_repetition_loop(clean)["detected"], "False positive on clean text"
+
+    block = ("**Revised Schedule:**\n" + "Slot 1 Maya, Slot 2 Priya, Slot 3 Owen, Slot 4 Liam, Slot 5 Owen.\n" * 5)
+    block = block[:434].ljust(434, ".")
+    assert len(block) == 434
+
+    exact_loop = "Intro text before loop.\n\n" + block * 4
+    res_exact = detect_repetition_loop(exact_loop)
+    assert res_exact["detected"] is True
+    assert res_exact["repeat_count"] == 4, f"Expected 4 repeats, got {res_exact}"
+    assert res_exact["period_chars"] == 434, f"Expected period 434, got {res_exact}"
+
+    truncated_loop = exact_loop + block[:180] + "\n**"
+    res_trunc = detect_repetition_loop(truncated_loop)
+    assert res_trunc["detected"] is True, f"Missed truncated loop: {res_trunc}"
+    assert res_trunc["repeat_count"] >= 4
+    collapsed = collapse_repetition_loop(truncated_loop, res_trunc)
+    assert len(collapsed) < len(truncated_loop) // 2
+    assert "Collapsed verbatim repetition loop" in collapsed
+    return True
 
 
 def verify_jsonl():
@@ -140,6 +173,7 @@ def main():
     c1_count = verify_c1()
     verify_c3()
     c4 = verify_c4()
+    verify_runner_guards()
     n_files, n_rows = verify_jsonl()
 
     if not args.quiet:
@@ -148,7 +182,7 @@ def main():
         print(
             f"Summary: Verified C1 (unique={c1_count}), C3 (3 bugs reproduced), "
             f"C4 (flat=${c4['flat_yr']:.2f}/yr, pooled=${c4['pooled_yr']:.2f}/yr), "
-            f"and {n_rows} JSONL row(s) across {n_files} file(s)."
+            f"runner loop guards (OK), and {n_rows} JSONL row(s) across {n_files} file(s)."
         )
         print("Consider next (for Sara): Core suite is sound; safe to run benchmarks or push.")
 
