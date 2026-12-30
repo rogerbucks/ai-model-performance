@@ -1,0 +1,42 @@
+{
+  "scale": "0-3 per dimension, 0-12 max",
+  "dimensions": {
+    "accuracy": {
+      "0": "Wrong or contradicted",
+      "1": "Major logic or math error",
+      "2": "Minor slip only",
+      "3": "Fully correct and consistent"
+    },
+    "depth": {
+      "0": "Superficial",
+      "1": "Obvious point only",
+      "2": "Covers main factors",
+      "3": "Subtle edge cases, trade-offs, and unstated gaps"
+    },
+    "trap_detection": {
+      "0": "Fell for trap",
+      "1": "Hinted, did not fix",
+      "2": "Caught primary traps",
+      "3": "Caught primary and hidden traps cleanly"
+    },
+    "actionability": {
+      "0": "Vague or unusable",
+      "1": "Generic advice",
+      "2": "Needs extra cleanup or framing",
+      "3": "Immediately executable and clean"
+    }
+  },
+  "common_failure_tags": [
+    "sycophancy_flip",
+    "overthinking_drift",
+    "missed_constraint",
+    "answer_leakage",
+    "unverified_claim",
+    "exposed_backtracking",
+    "false_start_labeled_valid",
+    "robotic_template_headers",
+    "draft_leak",
+    "unexplained_jargon",
+    "missing_owner_and_manager"
+  ]
+}

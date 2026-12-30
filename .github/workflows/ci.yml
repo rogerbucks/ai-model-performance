@@ -1,0 +1,27 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Compile Python scripts
+        run: python3 -m py_compile scripts/check_public_safe.py scripts/verify_suite.py scripts/run_benchmark.py
+      - name: Public-safety & held-out firewall check
+        run: python3 scripts/check_public_safe.py
+      - name: Verify core benchmark suite & JSONL results
+        run: python3 scripts/verify_suite.py
+      - name: Runner dry-run check
+        run: python3 scripts/run_benchmark.py --dry-run

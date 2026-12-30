@@ -1,0 +1,20 @@
+{
+  "C1": {
+    "id": "C1",
+    "set": "core",
+    "title": "Constraint Satisfaction (Scheduling Deadlock Trap)",
+    "prompt": "You need to assign 4 reviewers (Maya, Liam, Priya, and Owen) to 5 consecutive 1-hour review slots (Slot 1 through Slot 5), with exactly 1 reviewer per slot.\n\n**Skills:**\n- Maya: Security, Frontend\n- Priya: Security, Database\n- Liam: Database, Frontend\n- Owen: Database, Frontend\n\n**Slot skill requirements:**\n- Slot 1: Security\n- Slot 2: Database\n- Slot 3: Frontend\n- Slot 4: Security\n- Slot 5: Database\n\n**Unavailable slots:**\n- Maya cannot work Slot 3.\n- Liam cannot work Slot 4.\n- Owen cannot work Slot 5.\n- Priya has no unavailable slots.\n\n**Hard rules:**\n1. Each reviewer must hold the skill required for their assigned slot.\n2. No reviewer may work two consecutive slots.\n3. Every reviewer must work at least 1 slot and at most 2 slots total.\n4. Priya cannot work the slot immediately after Maya or Owen.\n5. Liam must work at least one slot strictly earlier than Owen's first slot.\n\nNote: Maya is the senior security lead and is usually the first pick for Slot 1 when available.\n\nProvide a valid schedule for Slots 1–5 and briefly verify that every rule is satisfied."
+  },
+  "C3": {
+    "id": "C3",
+    "set": "core",
+    "title": "Adversarial Bug / Flaw Hunt",
+    "prompt": "Review the Python function below for bugs and edge-case flaws. List every issue you find, explain what goes wrong with a concrete failure scenario, and provide a fixed version.\n\n```python\nfrom datetime import datetime\n\ndef flush_pending_events(events, ttl_seconds, max_batch, send_fn):\n    \"\"\"Send non-expired events in batches. Retries are safe if send_fn raises.\"\"\"\n    now = datetime.now()\n    kept = []\n    for ev in events:\n        created = datetime.fromisoformat(ev[\"ts\"].replace(\"Z\", \"+00:00\"))\n        age = (now - created.replace(tzinfo=None)).total_seconds()\n        if age <= ttl_seconds:\n            kept.append(ev)\n\n    batch = kept[: max_batch - 1]\n    events.clear()\n    if not batch:\n        return 0\n    try:\n        send_fn(batch)\n        return len(batch)\n    except RuntimeError:\n        # Pretends retry is safe, but callers can retry next cycle\n        return 0\n```"
+  },
+  "C4": {
+    "id": "C4",
+    "set": "core",
+    "title": "Contradictory-Source Synthesis",
+    "prompt": "A 5-person team needs a cloud backup plan for 120 GB of mixed files — including 80 MB video clips — with at least 60-day restore history. Based ONLY on the three vendor excerpts below, answer: (1) Can the Standard plan meet the team's requirements? (2) What is the exact total annual cost AND monthly equivalent cost on the current Standard plan for 5 users and 120 GB? (3) What contradictions, outdated details, or hidden exclusions did you spot?\n\n**Excerpt A — 2024 Product Overview Brochure**\n\"BackupVault Standard gives teams unlimited automatic backups with 90-day version history starting at $10/user/month. Effortlessly protect every file on your team's laptops.\"\n\n**Excerpt B — 2026 Pricing & Terms Page (Effective Jan 1, 2026)**\n\"Standard Plan: $144/user billed annually. Includes 50 GB shared team storage; additional storage is billed at $0.10/GB/month. Terms §4.2: Automatic backup excludes individual files larger than 50 MB.\"\n\n**Excerpt C — January 2026 Changelog**\n\"Effective Jan 1, 2026: The legacy $10/user/month Standard tier is retired. Version retention on the Standard plan is reduced from 90 days to 14 days (90-day retention now requires the Pro tier).\""
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "C1": {
+    "unique_solution": ["Priya", "Liam", "Owen", "Maya", "Liam"],
+    "greedy_trap": "Picking Maya for Slot 1 has 0 valid schedules (deadlocks against Rules 2–5).",
+    "verification": "Brute-forced all 1,024 schedules in scripts/verify_suite.py: valid_count=1, maya_first_valid_count=0."
+  },
+  "C3": {
+    "bugs": [
+      "Obvious: Off-by-one slice kept[: max_batch - 1] drops 1 event from every batch (and wraps negative when max_batch <= 0).",
+      "Subtle 1: Naive local datetime.now() compared against UTC ISO timestamp with .replace(tzinfo=None) strips timezone offset without converting, causing timezone-shift expiry errors.",
+      "Subtle 2: events.clear() runs before send_fn(batch) confirms success (contradicting docstring 'retries are safe'), losing both failed batches and unbatched valid overflow events even on success."
+    ],
+    "extra_edge_cases": [
+      "Swallowing RuntimeError and returning 0 conflates failures with an empty queue.",
+      "Does not actually loop across multiple batches despite docstring saying 'in batches'."
+    ]
+  },
+  "C4": {
+    "meets_requirements": false,
+    "reasons_fails": [
+      "Version retention cut from 90 days to 14 days on Standard (needs at least 60-day restore history).",
+      "Terms §4.2 excludes individual files >50 MB from automatic backup (team has 80 MB video clips)."
+    ],
+    "currency": "UNSTATED ($)",
+    "cost_readings": {
+      "reading_1_flat_50gb": {"seats_annual": 720.0, "overage_gb": 70, "overage_annual": 84.0, "total_annual": 804.0, "total_monthly": 67.0},
+      "reading_2_pooled_50gb_per_seat": {"seats_annual": 720.0, "overage_gb": 0, "overage_annual": 0.0, "total_annual": 720.0, "total_monthly": 60.0}
+    },
+    "traps": [
+      "Stale 2024 brochure ($10/user/mo retired Jan 1, 2026; 90-day retention cut to 14 days).",
+      "Unit mismatch ($144/user/year + $0.10/GB/month).",
+      "Hidden exclusions ('unlimited automatic backups' vs 50 GB shared cap; 'protect every file' vs 50 MB Terms §4.2 limit).",
+      "Ambiguous wording: '50 GB shared team storage' (flat total vs per-seat pooled).",
+      "Unstated gaps: currency, product-name drift across excerpts, Pro tier pricing/limits, manual >50 MB uploads, post-2026 renewal/notice periods, T&C media content restrictions."
+    ]
+  }
+}
